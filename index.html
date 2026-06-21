@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manaswi the Champ - NEET Prep Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+        }
+
+        h1 span {
+            color: var(--accent-color);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Progress Bar Styles */
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar-bg {
+            background-color: #334155;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .bg-physics { background-color: #3b82f6; }
+        .bg-chemistry { background-color: #eab308; }
+        .bg-biology { background-color: #10b981; }
+
+        /* Tabs for Subjects */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            background: #334155;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        /* Tracker Table */
+        .tracker-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .tracker-table th, .tracker-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .tracker-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-cell {
+            text-align: center;
+        }
+
+        .checkbox-cell input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent-color);
+        }
+
+        select.confidence-select {
+            background-color: #334155;
+            color: white;
+            border: none;
+            padding: 0.3rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Logger Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.6rem;
+            background-color: #334155;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            color: white;
+        }
+
+        button.btn-submit {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        button.btn-submit:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .log-list {
+            margin-top: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            border-bottom: 1px solid #334155;
+            font-size: 0.9rem;
+        }
+
+        /* Report List */
+        .report-list {
+            list-style: none;
+        }
+
+        .report-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--danger);
+            background-color: #2d1f2d;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>NEET Master Dashboard <span>// Manaswi the Champ</span></h1>
+        <div id="overall-progress" style="font-weight: 600; color: var(--accent-color);">Overall Progress: 0%</div>
+    </header>
+
+    <div class="dashboard-grid">
+        <!-- Main Column: Syllabus Tracker -->
+        <div>
+            <div class="card">
+                <div class="card-title">Subject Wise Progress</div>
+                <div class="progress-container">
+                    <div class="progress-label"><span>Physics</span><span id="txt-p">0%</span></div>
+                    <div class="progress-bar-bg"><div id="bar-p" class="progress-bar-fill bg-physics"></div></div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-label"><span>Chemistry</span><span id="txt-c">0%</span></div>
+                    <div class="progress-bar-bg"><div id="bar-c" class="progress-bar-fill bg-chemistry"></div></div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-label"><span>Biology</span><span id="txt-b">0%</span></div>
+                    <div class="progress-bar-bg"><div id="bar-b" class="progress-bar-fill bg-biology"></div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Syllabus Checklist</span>
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchSubject('physics')">Physics</button>
+                        <button class="tab-btn" onclick="switchSubject('chemistry')">Chemistry</button>
+                        <button class="tab-btn" onclick="switchSubject('biology')">Biology</button>
+                    </div>
+                </div>
+                <table class="tracker-table">
+                    <thead>
+                        <tr>
+                            <th>Chapter / Topic</th>
+                            <th style="text-align:center;">Done</th>
+                            <th style="text-align:center;">Revised</th>
+                            <th style="text-align:center;">MCQs</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tracker-body">
+                        <!-- Dynamic injection -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sidebar Column: Logs & Reports -->
+        <div>
+            <div class="card">
+                <div class="card-title">Daily Study Logger</div>
+                <div class="form-group">
+                    <label>Hours Studied</label>
+                    <input type="number" id="log-hours" min="0.5" step="0.5" placeholder="e.g. 3.5">
+                </div>
+                <div class="form-group">
+                    <label>Main Focus / Remarks</label>
+                    <input type="text" id="log-remark" placeholder="e.g. Mastered Kinematics Numericals">
+                </div>
+                <button class="btn-submit" onclick="addStudyLog()">Log Session</button>
+
+                <div class="log-list" id="log-list-container">
+                    <!-- Logs injected here -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="color: var(--danger);">Urgent Improvement Areas</div>
+                <ul class="report-list" id="report-container">
+                    <!-- Dynamic updates based on low confidence levels -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Structure for Syllabus
+        const syllabusData = {
+            physics: [
+                "Physical World & Measurement", "Kinematics", "Laws of Motion", 
+                "Work, Energy & Power", "Rotational Motion", "Gravitation", 
+                "Properties of Bulk Matter", "Thermodynamics", "Oscillations & Waves",
+                "Electrostatics", "Current Electricity", "Magnetic Effects & Magnetism",
+                "Electromagnetic Induction & AC", "Optics", "Dual Nature of Matter", "Atoms & Nuclei"
+            ],
+            chemistry: [
+                "Some Basic Concepts of Chemistry", "Structure of Atom", "Classification of Elements",
+                "Chemical Bonding", "States of Matter", "Thermodynamics", "Equilibrium",
+                "Redox Reactions", "Solutions", "Electrochemistry", "Chemical Kinetics",
+                "Surface Chemistry", "General Principles of Isolation", "p-Block, d-Block, f-Block",
+                "Coordination Compounds", "Organic Chemistry Basics", "Hydrocarbons",
+                "Haloalkanes & Haloarenes", "Alcohols, Phenols & Ethers", "Aldehydes, Ketones & Acids",
+                "Biomolecules", "Polymers"
+            ],
+            biology: [
+                "Diversity in Living World", "Structural Organisation in Animals/Plants", 
+                "Cell Structure & Function", "Plant Physiology", "Human Physiology",
+                "Reproduction", "Genetics & Evolution", "Biology and Human Welfare",
+                "Biotechnology & Its Applications", "Ecology & Environment"
+            ]
+        };
+
+        // Core State
+        let state = {
+            progress: { physics: {}, chemistry: {}, biology: {} },
+            logs: []
+        };
+
+        let currentSubject = 'physics';
+
+        // Initialization
+        window.onload = function() {
+            // Using a distinct key for Manaswi so progress is isolated cleanly
+            if (localStorage.getItem('manaswi_champ_neet_state')) {
+                state = JSON.parse(localStorage.getItem('manaswi_champ_neet_state'));
+                if(!state.logs) state.logs = [];
+            } else {
+                for (let sub in syllabusData) {
+                    syllabusData[sub].forEach(topic => {
+                        state.progress[sub][topic] = { done: false, revised: false, mcq: false, confidence: 'Medium' };
+                    });
+                }
+            }
+            renderTable();
+            updateMetrics();
+            renderLogs();
+        };
+
+        function saveData() {
+            localStorage.setItem('manaswi_champ_neet_state', JSON.stringify(state));
+        }
+
+        function switchSubject(subject) {
+            currentSubject = subject;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.innerText.toLowerCase() === subject) btn.classList.add('active');
+            });
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tracker-body');
+            tbody.innerHTML = '';
+            
+            syllabusData[currentSubject].forEach(topic => {
+                const data = state.progress[currentSubject][topic] || { done: false, revised: false, mcq: false, confidence: 'Medium' };
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td>${topic}</td>
+                    <td class="checkbox-cell"><input type="checkbox" ${data.done ? 'checked' : ''} onchange="toggleCheck('${currentSubject}', '${topic}', 'done')"></td>
+                    <td class="checkbox-cell"><input type="checkbox" ${data.revised ? 'checked' : ''} onchange="toggleCheck('${currentSubject}', '${topic}', 'revised')"></td>
+                    <td class="checkbox-cell"><input type="checkbox" ${data.mcq ? 'checked' : ''} onchange="toggleCheck('${currentSubject}', '${topic}', 'mcq')"></td>
+                    <td>
+                        <select class="confidence-select" onchange="changeConfidence('${currentSubject}', '${topic}', this.value)">
+                            <option value="High" ${data.confidence === 'High' ? 'selected' : ''}>High 😊</option>
+                            <option value="Medium" ${data.confidence === 'Medium' ? 'selected' : ''}>Medium 😐</option>
+                            <option value="Low" ${data.confidence === 'Low' ? 'selected' : ''}>Low ⚠️</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function toggleCheck(sub, topic, field) {
+            state.progress[sub][topic][field] = !state.progress[sub][topic][field];
+            saveData();
+            updateMetrics();
+        }
+
+        function changeConfidence(sub, topic, value) {
+            state.progress[sub][topic].confidence = value;
+            saveData();
+            updateMetrics();
+        }
+
+        function updateMetrics() {
+            let overallTotalItems = 0;
+            let overallCompletedItems = 0;
+            let improvementList = [];
+
+            for (let sub in syllabusData) {
+                let subTotal = syllabusData[sub].length * 3;
+                let subDone = 0;
+
+                syllabusData[sub].forEach(topic => {
+                    const item = state.progress[sub][topic];
+                    if (item.done) subDone++;
+                    if (item.revised) subDone++;
+                    if (item.mcq) subDone++;
+
+                    if (item.confidence === 'Low') {
+                        improvementList.push(`${sub.charAt(0).toUpperCase() + sub.slice(1)}: <strong>${topic}</strong>`);
+                    }
+                });
+
+                let percentage = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0;
+                document.getElementById(`txt-${sub.charAt(0)}`).innerText = percentage + '%';
+                document.getElementById(`bar-${sub.charAt(0)}`).style.width = percentage + '%';
+
+                overallTotalItems += subTotal;
+                overallCompletedItems += subDone;
+            }
+
+            let overallPercentage = overallTotalItems > 0 ? Math.round((overallCompletedItems / overallTotalItems) * 100) : 0;
+            document.getElementById('overall-progress').innerText = `Overall Progress: ${overallPercentage}%`;
+
+            const reportContainer = document.getElementById('report-container');
+            reportContainer.innerHTML = '';
+            if (improvementList.length === 0) {
+                reportContainer.innerHTML = '<li style="color: var(--success); font-size: 0.9rem;">Looking sharp, Champ! No low confidence topics flagged.</li>';
+            } else {
+                improvementList.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'report-item';
+                    li.innerHTML = item;
+                    reportContainer.appendChild(li);
+                });
+            }
+        }
+
+        function addStudyLog() {
+            const hoursVal = document.getElementById('log-hours').value;
+            const remarkVal = document.getElementById('log-remark').value;
+
+            if (!hoursVal || !remarkVal) return alert("Please fill in both study logger fields.");
+
+            const logEntry = {
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                hours: hoursVal,
+                remark: remarkVal
+            };
+
+            state.logs.unshift(logEntry);
+            saveData();
+            renderLogs();
+
+            document.getElementById('log-hours').value = '';
+            document.getElementById('log-remark').value = '';
+        }
+
+        function renderLogs() {
+            const logContainer = document.getElementById('log-list-container');
+            logContainer.innerHTML = '';
+            
+            state.logs.forEach(log => {
+                const div = document.createElement('div');
+                div.className = 'log-item';
+                div.innerHTML = `<span><strong>${log.date}</strong> - ${log.remark}</span><span style="color: var(--accent-color); font-weight:600;">${log.hours} hrs</span>`;
+                logContainer.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
